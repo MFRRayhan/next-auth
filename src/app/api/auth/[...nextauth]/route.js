@@ -2,7 +2,7 @@ import NextAuth from "next-auth";
 import GithubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
 
-const userList = [
+const users = [
   { name: "Sabid", password: 1234 },
   { name: "Ratul", password: 5678 },
   { name: "Rishan", password: 9012 },
@@ -13,7 +13,8 @@ export const authOptions = {
   providers: [
     // ...add more providers here
     CredentialsProvider({
-      name: "Credentials",
+      name: "Email & Password",
+
       credentials: {
         username: {
           label: "Username",
@@ -31,9 +32,20 @@ export const authOptions = {
           placeholder: "Enter your secret code",
         },
       },
+
       async authorize(credentials, req) {
         const { username, password, secretCode } = credentials;
-        // TODO: implement my own LOGIC
+
+        const user = users.find((singleUser) => singleUser.name === username);
+
+        if (!user) return null;
+
+        const isPasswordOk = user.password == password;
+
+        if (isPasswordOk) {
+          return user;
+        }
+
         return null;
       },
     }),
