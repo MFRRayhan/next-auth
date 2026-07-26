@@ -4,7 +4,7 @@ import { signIn } from "next-auth/react";
 export default function LoginButton() {
   return (
     <button onClick={() => signIn()} className="btn">
-      Login
+      Login Now
     </button>
   );
 }
