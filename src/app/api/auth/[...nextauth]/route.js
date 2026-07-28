@@ -24,12 +24,12 @@ export const authOptions = {
         password: {
           label: "Password",
           type: "password",
-          placeholder: "Enter your password",
+          placeholder: "Enter password",
         },
         secretCode: {
           label: "Secret Code",
           type: "number",
-          placeholder: "Enter your secret code",
+          placeholder: "Enter secret code",
         },
       },
 
