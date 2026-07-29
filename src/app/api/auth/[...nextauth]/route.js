@@ -1,6 +1,7 @@
 import NextAuth from "next-auth";
-import GithubProvider from "next-auth/providers/github";
 import CredentialsProvider from "next-auth/providers/credentials";
+import bcrypt from "bcryptjs";
+import { connect } from "@/app/lib/dbConnect";
 
 const users = [
   { name: "Sabid", password: 1234 },
@@ -16,31 +17,26 @@ export const authOptions = {
       name: "Email & Password",
 
       credentials: {
-        username: {
-          label: "Username",
-          type: "text",
-          placeholder: "Enter your full name",
+        email: {
+          label: "E-mail",
+          type: "email",
+          placeholder: "Enter your email",
         },
         password: {
           label: "Password",
           type: "password",
-          placeholder: "Enter password",
-        },
-        secretCode: {
-          label: "Secret Code",
-          type: "number",
-          placeholder: "Enter secret code",
+          placeholder: "Enter your password",
         },
       },
 
       async authorize(credentials, req) {
-        const { username, password, secretCode } = credentials;
-
-        const user = users.find((singleUser) => singleUser.name === username);
+        const { email, password } = credentials;
+        const usersCollection = connect("users");
+        const user = await usersCollection.findOne({ email });
 
         if (!user) return null;
 
-        const isPasswordOk = user.password == password;
+        const isPasswordOk = await bcrypt.compare(password, user?.password);
 
         if (isPasswordOk) {
           return user;

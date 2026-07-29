@@ -7,42 +7,38 @@ export const postUser = async (payload) => {
   console.log(payload);
 
   try {
-    const hashPassword = await bcrypt.hash(payload.password, 10);
     const usersCollection = connect("users");
+    const hashPassword = await bcrypt.hash(payload.password, 10);
 
-    // - check user exist or not
-    const isExist = await usersCollection.findOne({ email: payload.email });
+    const isExists = await usersCollection.findOne({ email: payload.email });
 
-    if (isExist) {
+    if (isExists) {
       return {
         success: false,
-        message: "User already exists",
+        message: "user already exists",
       };
     }
 
-    // - create a new user
     const newUser = {
       ...payload,
-      createdAt: new Date().toISOString(),
-      role: "user",
       password: hashPassword,
+      role: "user",
+      createdAt: new Date().toISOString(),
     };
-
-    // - send user to database
     const result = await usersCollection.insertOne(newUser);
 
     if (result.acknowledged) {
       return {
         success: true,
-        message: `user created with ${result.insertedId.toString()}`,
+        message: `user inserted by userID ${result.insertedId.toString()}`,
       };
     }
   } catch (error) {
-    console.log(error);
+    console.error(error);
 
     return {
       success: false,
-      message: "something is wrong",
+      message: "something went wrong",
     };
   }
 };
