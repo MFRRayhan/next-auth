@@ -4,9 +4,12 @@ import { IoShieldCheckmarkSharp } from "react-icons/io5";
 import { SiMongodb } from "react-icons/si";
 import Link from "next/link";
 import LoginButton from "@/components/LoginButton";
+import UserCard from "@/components/UserCard";
 export default function Home() {
   return (
     <div className="min-h-screen relative flex flex-col justify-center items-center gap-5 ">
+      <UserCard />
+
       <div className=" flex gap-5 space-x-4 items-center">
         <FaReact
           size={40}
