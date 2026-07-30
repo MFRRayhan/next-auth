@@ -5,17 +5,25 @@ const privateRoutes = ["/private", "/dashboard", "/secret"];
 
 // This function can be marked `async` if using `await` inside
 export async function proxy(req) {
+  const pathname = req.nextUrl.pathname;
   const token = await getToken({ req });
-  const reqPath = req.nextUrl.pathname;
   const isAuthenticated = Boolean(token);
   const isUser = token?.role === "user";
   const isAdmin = token?.role === "admin";
-  const isPrivate = privateRoutes.some((route) => reqPath.startsWith(route));
-  console.log({ isAuthenticated, isUser, reqPath, isPrivate });
+  const isPrivate = privateRoutes.some((route) => pathname.startsWith(route));
+
+  console.log({
+    token,
+    isAuthenticated,
+    pathname,
+    isUser,
+    isAdmin,
+    isPrivate,
+  });
 
   if (!isAuthenticated && isPrivate) {
     const loginUrl = new URL("/api/auth/signin", req.url);
-    loginUrl.searchParams.set("callbackUrl", reqPath);
+    loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
