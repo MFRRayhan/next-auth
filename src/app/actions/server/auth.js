@@ -10,9 +10,9 @@ export const postUser = async (payload) => {
     const usersCollection = connect("users");
     const hashPassword = await bcrypt.hash(payload.password, 10);
 
-    const isExists = await usersCollection.findOne({ email: payload.email });
+    const userExists = await usersCollection.findOne({ email: payload.email });
 
-    if (isExists) {
+    if (userExists) {
       return {
         success: false,
         message: "user already exists",

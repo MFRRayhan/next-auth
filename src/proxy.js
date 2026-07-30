@@ -2,6 +2,7 @@ import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
 
 const privateRoutes = ["/private", "/dashboard", "/secret"];
+const adminRoutes = ["/dashboard"];
 
 // This function can be marked `async` if using `await` inside
 export async function proxy(req) {
@@ -11,6 +12,7 @@ export async function proxy(req) {
   const isUser = token?.role === "user";
   const isAdmin = token?.role === "admin";
   const isPrivate = privateRoutes.some((route) => pathname.startsWith(route));
+  const isAdminRoute = adminRoutes.some((route) => pathname.startsWith(route));
 
   console.log({
     token,
@@ -19,12 +21,17 @@ export async function proxy(req) {
     isUser,
     isAdmin,
     isPrivate,
+    isAdminRoute,
   });
 
   if (!isAuthenticated && isPrivate) {
     const loginUrl = new URL("/api/auth/signin", req.url);
     loginUrl.searchParams.set("callbackUrl", pathname);
     return NextResponse.redirect(loginUrl);
+  }
+
+  if (!isAdmin && isAuthenticated && isAdminRoute) {
+    return NextResponse.redirect(new URL("/forbidden", req.url));
   }
 
   // return NextResponse.redirect(new URL("/home", request.url));

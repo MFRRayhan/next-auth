@@ -1,5 +1,7 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+import GitHubProvider from "next-auth/providers/github";
 import bcrypt from "bcryptjs";
 import { connect } from "@/app/lib/dbConnect";
 
@@ -8,6 +10,8 @@ const users = [
   { name: "Ratul", password: 5678 },
   { name: "Rishan", password: 9012 },
 ];
+
+const usersCollection = connect("users");
 
 export const authOptions = {
   // Configure one or more authentication providers
@@ -31,7 +35,6 @@ export const authOptions = {
 
       async authorize(credentials, req) {
         const { email, password } = credentials;
-        const usersCollection = connect("users");
         const user = await usersCollection.findOne({ email });
 
         if (!user) return null;
@@ -45,11 +48,44 @@ export const authOptions = {
         return null;
       },
     }),
+
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    }),
+
+    GitHubProvider({
+      clientId: process.env.GITHUB_ID,
+      clientSecret: process.env.GITHUB_SECRET,
+    }),
   ],
 
   callbacks: {
     async signIn({ user, account, profile, email, credentials }) {
-      return true;
+      try {
+        if (!user?.email) {
+          return false;
+        }
+
+        const existingUser = await usersCollection.findOne({
+          email: user.email,
+        });
+
+        if (!existingUser) {
+          await usersCollection.insertOne({
+            ...user,
+            provider: account.provider,
+            providerAccountId: account.providerAccountId,
+            role: "user",
+            createdAt: new Date().toISOString(),
+          });
+        }
+
+        return true;
+      } catch (error) {
+        console.error("Sign-in callback error:", error);
+        return false;
+      }
     },
     // async redirect({ url, baseUrl }) {
     //   return baseUrl;
