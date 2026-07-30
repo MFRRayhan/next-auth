@@ -4,7 +4,7 @@ import { connect } from "@/app/lib/dbConnect";
 import bcrypt from "bcryptjs";
 
 export const postUser = async (payload) => {
-  console.log(payload);
+  // console.log(payload);
 
   try {
     const usersCollection = connect("users");

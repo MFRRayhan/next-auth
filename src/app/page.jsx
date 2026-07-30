@@ -2,14 +2,13 @@ import { RiNextjsLine } from "react-icons/ri";
 import { FaReact } from "react-icons/fa";
 import { IoShieldCheckmarkSharp } from "react-icons/io5";
 import { SiMongodb } from "react-icons/si";
-import Link from "next/link";
-import LoginButton from "@/components/LoginButton";
 import UserCard from "@/components/UserCard";
 import { getServerSession } from "next-auth";
 import { authOptions } from "./api/auth/[...nextauth]/route";
+import AuthButtons from "@/components/AuthButtons";
 export default async function Home() {
   const session = await getServerSession(authOptions);
-  console.log("Server Session:", session);
+  // console.log("Server Session:", session);
 
   return (
     <div className="min-h-screen relative flex flex-col justify-center items-center gap-5 ">
@@ -27,12 +26,7 @@ export default async function Home() {
       <div className="relative">
         <h2 className="text-5xl">NEXT AUTH</h2>
       </div>
-      <div className="flex gap-5">
-        <LoginButton></LoginButton>
-        <Link href={"/register"} className="btn">
-          Register
-        </Link>
-      </div>
+      <AuthButtons />
       <h2 className="text-4xl">User Client</h2>
       <div className="border rounded-xl p-5">{JSON.stringify(session)}</div>
     </div>
